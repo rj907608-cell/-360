@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الدليل</string>
+    <string name="app_subtitle">دليل التقسيمات الإدارية والأمنية • محافظة حماة</string>
+    <string name="nav_search">البحث</string>
+    <string name="nav_directorates">المديريات</string>
+    <string name="nav_manage">الإدارة</string>
+
+    <string name="search_placeholder">ابحث عن قرية أو حي أو منطقة أو مزرعة…</string>
+    <string name="search_clear">مسح البحث</string>
+    <string name="search_results_count">تم العثور على %1$d نتيجة</string>
+    <string name="search_results_single">تم العثور على نتيجة واحدة</string>
+    <string name="search_empty_title">لا توجد نتائج مطابقة</string>
+    <string name="search_empty_subtitle">جرّب كتابة جزء من الاسم أو التحقق من الإملاء — يدعم البحث توحيد الهمزات والتاء المربوطة والياء.</string>
+    <string name="search_hint_badge">بحث عربي ذكي • يعمل بدون إنترنت</string>
+    <string name="offline_badge">يعمل دون إنترنت</string>
+    <string name="quick_browse_title">استكشف مديريات الأمن</string>
+    <string name="recent_searches_title">ابحث بذكاء</string>
+
+    <string name="label_directorate">مديرية الأمن</string>
+    <string name="label_station">المخفر / القسم / الناحية</string>
+    <string name="label_area">القرية / الحي / المنطقة</string>
+    <string name="label_stations_count">%1$d أقسام</string>
+    <string name="label_areas_count">%1$d منطقة</string>
+    <string name="label_directorates_count">%1$d مديريات</string>
+    <string name="label_manual_badge">مضاف يدوياً</string>
+    <string name="label_repeated_badge">مكرر في %1$d جهات</string>
+
+    <string name="action_copy">نسخ</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_save">حفظ التعديلات</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_confirm_delete">تأكيد الحذف</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_toggle_theme">تبديل المظهر</string>
+    <string name="action_clear_filters">إلغاء التصفية</string>
+
+    <string name="copied_snackbar">تم نسخ تفاصيل الموقع إلى الحافظة</string>
+    <string name="share_chooser_title">مشاركة تفاصيل الموقع عبر</string>
+
+    <string name="directorates_header">مديريات الأمن</string>
+    <string name="directorates_subtitle">تصفح الأقسام والمخافر والنواحي والقرى التابعة لكل مديرية</string>
+    <string name="station_search_placeholder">ابحث داخل هذا القسم أو المخفر…</string>
+    <string name="directorate_empty_stations">لا توجد أقسام أو مخافر مضافة لهذه المديرية بعد</string>
+    <string name="station_empty_areas">لا توجد مناطق أو قرى مسجلة ضمن هذا القسم</string>
+
+    <string name="manage_header">إدارة البيانات</string>
+    <string name="manage_subtitle">إضافة وتعديل وحذف القرى والمخافر والمديريات مع حفظ دائم محلياً</string>
+    <string name="manage_tab_area">قرية / منطقة</string>
+    <string name="manage_tab_station">مخفر / قسم</string>
+    <string name="manage_tab_directorate">مديرية أمن</string>
+    <string name="manage_added_list_title">السجلات المضافة يدوياً</string>
+    <string name="manage_added_empty">لم تتم إضافة سجلات جديدة يدوياً بعد</string>
+
+    <string name="field_directorate_name">اسم مديرية الأمن</string>
+    <string name="field_directorate_hint">مثال: مديرية أمن الريف الشرقي</string>
+    <string name="field_select_directorate">اختر مديرية الأمن</string>
+    <string name="field_station_name">اسم المخفر / القسم / الناحية</string>
+    <string name="field_station_hint">مثال: مخفر شرطة طيبة الإمام</string>
+    <string name="field_station_type">التصنيف (اختياري)</string>
+    <string name="field_station_type_hint">قسم / مخفر / ناحية / مركز</string>
+    <string name="field_select_station">اختر المخفر / القسم التابع له</string>
+    <string name="field_area_name">اسم القرية / الحي / المنطقة</string>
+    <string name="field_area_hint">مثال: مزرعة النور</string>
+    <string name="field_create_new_directorate">إنشاء مديرية جديدة مباشرة</string>
+
+    <string name="delete_confirm_area">هل أنت متأكد من حذف «%1$s» من %2$s؟</string>
+    <string name="delete_confirm_station">سيؤدي حذف «%1$s» إلى حذف جميع القرى والمناطق التابعة له (%2$d). هل تريد المتابعة؟</string>
+    <string name="delete_confirm_directorate">سيؤدي حذف «%1$s» إلى حذف جميع الأقسام (%2$d) والقرى التابعة لها (%3$d). هل تريد المتابعة؟</string>
+
+    <string name="error_required_field">يرجى تعبئة هذا الحقل</string>
+    <string name="error_select_directorate">يرجى اختيار مديرية أمن</string>
+    <string name="error_select_station">يرجى اختيار مخفر أو قسم</string>
+    <string name="error_duplicate_directorate">توجد مديرية بهذا الاسم مسبقاً</string>
+    <string name="error_duplicate_station">يوجد مخفر أو قسم بهذا الاسم ضمن هذه المديرية</string>
+    <string name="error_duplicate_area">هذه المنطقة مسجّلة مسبقاً ضمن نفس المخفر</string>
+
+    <string name="success_added_area">تمت إضافة القرية / المنطقة بنجاح</string>
+    <string name="success_added_station">تمت إضافة المخفر / القسم بنجاح</string>
+    <string name="success_added_directorate">تمت إضافة مديرية الأمن بنجاح</string>
+    <string name="success_updated">تم حفظ التعديلات بنجاح</string>
+    <string name="success_deleted">تم الحذف بنجاح</string>
+
+    <string name="loading_database">جاري تهيئة قاعدة البيانات المحلية…</string>
+</resources>

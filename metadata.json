@@ -1,0 +1,6 @@
+{
+  "name": "الدليل",
+  "description": "دليل التقسيمات الإدارية والأمنية لمحافظة حماة — بحث عربي ذكي فوري وتصفح وإدارة كاملة بدون إنترنت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
