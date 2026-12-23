@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-debug-apk:
-    name: Build & Upload Debug APK
+  build-apk:
+    name: Build & Upload Compact Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -40,10 +40,8 @@ jobs:
           echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
 
-          # Accept all Android SDK licenses
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
 
-          # Install platform-tools and API 37 platform (handles both .0 and unversioned IDs)
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools"
           if ! "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-37.0"; then
             echo "Retrying with platforms;android-37..."
@@ -57,30 +55,37 @@ jobs:
             chmod +x ./gradlew
           fi
 
-      - name: Generate debug keystore if missing
+      - name: Generate signing keystore for compact release APK
         run: |
-          if [ ! -f debug.keystore ]; then
+          if [ ! -f my-upload-key.jks ]; then
             keytool -genkeypair -v \
-              -keystore debug.keystore \
+              -keystore my-upload-key.jks \
               -storepass android \
-              -alias androiddebugkey \
+              -alias upload \
               -keypass android \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -dname "CN=Al-Dalil,O=Al-Dalil,C=SY"
           fi
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Build Compact Minified Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: android
+          KEY_PASSWORD: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Print APK size
+        run: ls -lh app/build/outputs/apk/release/app-release.apk
 
       - name: Upload Al-Dalil APK artifact
         uses: actions/upload-artifact@v5
         with:
           name: Al-Dalil-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

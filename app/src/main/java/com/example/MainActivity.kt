@@ -21,10 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Search
@@ -208,7 +205,10 @@ private fun AlDalilApp(
                     onClick = { viewModel.selectTab(MainTab.DIRECTORATES) },
                     icon = {
                         Icon(
-                            imageVector = if (activeTab == MainTab.DIRECTORATES) Icons.Rounded.AccountBalance else Icons.Outlined.AccountBalance,
+                            painter = painterResource(
+                                if (activeTab == MainTab.DIRECTORATES) R.drawable.ic_account_balance
+                                else R.drawable.ic_account_balance_outlined
+                            ),
                             contentDescription = stringResource(R.string.nav_directorates)
                         )
                     },
@@ -226,10 +226,17 @@ private fun AlDalilApp(
                     selected = activeTab == MainTab.MANAGE,
                     onClick = { viewModel.selectTab(MainTab.MANAGE) },
                     icon = {
-                        Icon(
-                            imageVector = if (activeTab == MainTab.MANAGE) Icons.Rounded.AddCircle else Icons.Outlined.AddCircleOutline,
-                            contentDescription = stringResource(R.string.nav_manage)
-                        )
+                        if (activeTab == MainTab.MANAGE) {
+                            Icon(
+                                imageVector = Icons.Rounded.AddCircle,
+                                contentDescription = stringResource(R.string.nav_manage)
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_add_circle_outlined),
+                                contentDescription = stringResource(R.string.nav_manage)
+                            )
+                        }
                     },
                     label = {
                         Text(

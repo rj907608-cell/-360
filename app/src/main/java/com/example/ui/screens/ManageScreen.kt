@@ -22,12 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -543,7 +541,7 @@ fun ManageScreen(
                 }
                 items(manualStations, key = { "st_${it.id}" }) { st ->
                     ManualEntryRow(
-                        icon = Icons.Rounded.Shield,
+                        iconRes = R.drawable.ic_shield,
                         title = st.name,
                         subtitle = "${st.directorateName} • ${stringResource(R.string.label_areas_count, st.areaCount)}",
                         badge = stringResource(R.string.manage_tab_station),
@@ -553,7 +551,7 @@ fun ManageScreen(
                 }
                 items(manualDirectorates, key = { "dir_${it.id}" }) { dir ->
                     ManualEntryRow(
-                        icon = Icons.Rounded.AccountBalance,
+                        iconRes = R.drawable.ic_account_balance,
                         title = dir.name,
                         subtitle = "${stringResource(R.string.label_stations_count, dir.stationCount)} • ${stringResource(R.string.label_areas_count, dir.areaCount)}",
                         badge = stringResource(R.string.manage_tab_directorate),
@@ -681,7 +679,8 @@ private fun ManageSegmentButton(
 
 @Composable
 private fun ManualEntryRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    iconRes: Int? = null,
     title: String,
     subtitle: String,
     badge: String,
@@ -707,12 +706,21 @@ private fun ManualEntryRow(
                     .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = badge,
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(20.dp)
-                )
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = badge,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else if (iconRes != null) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = badge,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -759,7 +767,7 @@ private fun ManualEntryRow(
             }
             IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
+                    painter = painterResource(R.drawable.ic_delete_outline),
                     contentDescription = stringResource(R.string.action_delete),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)

@@ -20,16 +20,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -179,7 +172,9 @@ fun SovereignHeroBanner(
                     modifier = Modifier.testTag("toggle_theme_button")
                 ) {
                     Icon(
-                        imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                        painter = painterResource(
+                            if (isDarkTheme) R.drawable.ic_light_mode else R.drawable.ic_dark_mode
+                        ),
                         contentDescription = stringResource(R.string.action_toggle_theme),
                         tint = ChampagneGold,
                         modifier = Modifier.size(22.dp)
@@ -382,14 +377,14 @@ fun ResultLocationCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         HierarchyInfoRow(
-                            icon = Icons.Rounded.Shield,
+                            iconRes = R.drawable.ic_shield,
                             label = stringResource(R.string.label_station),
                             value = item.stationName,
                             iconTint = MaterialTheme.colorScheme.primary
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         HierarchyInfoRow(
-                            icon = Icons.Rounded.AccountBalance,
+                            iconRes = R.drawable.ic_account_balance,
                             label = stringResource(R.string.label_directorate),
                             value = item.directorateName,
                             iconTint = MaterialTheme.colorScheme.secondary
@@ -414,7 +409,7 @@ fun ResultLocationCard(
                             modifier = Modifier.testTag("copy_area_${item.areaId}")
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ContentCopy,
+                                painter = painterResource(R.drawable.ic_content_copy),
                                 contentDescription = stringResource(R.string.action_copy),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -468,7 +463,7 @@ fun ResultLocationCard(
                                     modifier = Modifier.testTag("delete_area_${item.areaId}")
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.DeleteOutline,
+                                        painter = painterResource(R.drawable.ic_delete_outline),
                                         contentDescription = stringResource(R.string.action_delete),
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(20.dp)
@@ -485,7 +480,7 @@ fun ResultLocationCard(
 
 @Composable
 private fun HierarchyInfoRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconRes: Int,
     label: String,
     value: String,
     iconTint: Color
@@ -495,7 +490,7 @@ private fun HierarchyInfoRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
+            painter = painterResource(iconRes),
             contentDescription = label,
             tint = iconTint,
             modifier = Modifier.size(18.dp)
@@ -606,7 +601,7 @@ fun ConfirmDeleteDialog(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.WarningAmber,
+                    painter = painterResource(R.drawable.ic_warning_amber),
                     contentDescription = title,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(26.dp)
