@@ -47,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,12 +65,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.AreaWithDetails
+import com.example.data.DirectorateSummary
 import com.example.data.MutationError
+import com.example.data.StationSummary
+import com.example.ui.EditableField
+import com.example.ui.FieldMutationError
 import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.ElevatedNavy
 import com.example.ui.theme.MidnightNavy
 import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.SovereignNavy
+import kotlinx.coroutines.launch
 
 fun MutationError.toMessageRes(): Int = when (this) {
     MutationError.REQUIRED_FIELD -> R.string.error_required_field
@@ -654,6 +660,285 @@ fun ConfirmDeleteDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("cancel_delete_button")
             ) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+fun EditAreaHierarchyDialog(
+    area: AreaWithDetails,
+    onSave: suspend (newAreaName: String, newStationName: String, newDirectorateName: String) -> FieldMutationError?,
+    onDelete: (() -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var areaName by remember(area.areaId) { mutableStateOf(area.areaName) }
+    var stationName by remember(area.areaId) { mutableStateOf(area.stationName) }
+    var directorateName by remember(area.areaId) { mutableStateOf(area.directorateName) }
+    var fieldError by remember(area.areaId) { mutableStateOf<FieldMutationError?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_edit_location_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = areaName,
+                    onValueChange = {
+                        areaName = it
+                        if (fieldError?.field == EditableField.AREA) fieldError = null
+                    },
+                    label = { Text(stringResource(R.string.field_area_name)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    isError = fieldError?.field == EditableField.AREA,
+                    supportingText = if (fieldError?.field == EditableField.AREA) {
+                        { Text(stringResource(fieldError!!.error.toMessageRes())) }
+                    } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = RoyalGold,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_hierarchy_area_input")
+                )
+
+                OutlinedTextField(
+                    value = stationName,
+                    onValueChange = {
+                        stationName = it
+                        if (fieldError?.field == EditableField.STATION) fieldError = null
+                    },
+                    label = { Text(stringResource(R.string.field_station_name)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    isError = fieldError?.field == EditableField.STATION,
+                    supportingText = if (fieldError?.field == EditableField.STATION) {
+                        { Text(stringResource(fieldError!!.error.toMessageRes())) }
+                    } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = RoyalGold,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_hierarchy_station_input")
+                )
+
+                OutlinedTextField(
+                    value = directorateName,
+                    onValueChange = {
+                        directorateName = it
+                        if (fieldError?.field == EditableField.DIRECTORATE) fieldError = null
+                    },
+                    label = { Text(stringResource(R.string.field_directorate_name)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    isError = fieldError?.field == EditableField.DIRECTORATE,
+                    supportingText = if (fieldError?.field == EditableField.DIRECTORATE) {
+                        { Text(stringResource(fieldError!!.error.toMessageRes())) }
+                    } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = RoyalGold,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_hierarchy_directorate_input")
+                )
+
+                if (area.isAreaManual && onDelete != null) {
+                    TextButton(
+                        onClick = onDelete,
+                        modifier = Modifier.testTag("double_tap_delete_button")
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete_outline),
+                            contentDescription = stringResource(R.string.action_delete),
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.action_delete),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    scope.launch {
+                        val err = onSave(areaName, stationName, directorateName)
+                        if (err == null) onDismiss() else fieldError = err
+                    }
+                },
+                modifier = Modifier.testTag("double_tap_save_button")
+            ) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+fun EditStationDialog(
+    station: StationSummary,
+    onSave: suspend (newStationName: String, newDirectorateName: String) -> FieldMutationError?,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var stationName by remember(station.id) { mutableStateOf(station.name) }
+    var directorateName by remember(station.id) { mutableStateOf(station.directorateName) }
+    var fieldError by remember(station.id) { mutableStateOf<FieldMutationError?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_edit_station_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = stationName,
+                    onValueChange = {
+                        stationName = it
+                        if (fieldError?.field == EditableField.STATION) fieldError = null
+                    },
+                    label = { Text(stringResource(R.string.field_station_name)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    isError = fieldError?.field == EditableField.STATION,
+                    supportingText = if (fieldError?.field == EditableField.STATION) {
+                        { Text(stringResource(fieldError!!.error.toMessageRes())) }
+                    } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = RoyalGold,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_station_name_input")
+                )
+
+                OutlinedTextField(
+                    value = directorateName,
+                    onValueChange = {
+                        directorateName = it
+                        if (fieldError?.field == EditableField.DIRECTORATE) fieldError = null
+                    },
+                    label = { Text(stringResource(R.string.field_directorate_name)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    isError = fieldError?.field == EditableField.DIRECTORATE,
+                    supportingText = if (fieldError?.field == EditableField.DIRECTORATE) {
+                        { Text(stringResource(fieldError!!.error.toMessageRes())) }
+                    } else null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = RoyalGold,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_station_directorate_input")
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    scope.launch {
+                        val err = onSave(stationName, directorateName)
+                        if (err == null) onDismiss() else fieldError = err
+                    }
+                },
+                modifier = Modifier.testTag("edit_station_save_button")
+            ) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
+}
+
+@Composable
+fun EditDirectorateDialog(
+    directorate: DirectorateSummary,
+    onSave: suspend (newDirectorateName: String) -> MutationError?,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var directorateName by remember(directorate.id) { mutableStateOf(directorate.name) }
+    var errRes by remember(directorate.id) { mutableStateOf<Int?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_edit_directorate_title),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            OutlinedTextField(
+                value = directorateName,
+                onValueChange = {
+                    directorateName = it
+                    errRes = null
+                },
+                label = { Text(stringResource(R.string.field_directorate_name)) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                isError = errRes != null,
+                supportingText = if (errRes != null) {
+                    { Text(stringResource(errRes!!)) }
+                } else null,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = RoyalGold,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("edit_directorate_name_input")
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    scope.launch {
+                        val err = onSave(directorateName)
+                        if (err == null) onDismiss() else errRes = err.toMessageRes()
+                    }
+                },
+                modifier = Modifier.testTag("edit_directorate_save_button")
+            ) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_cancel))
             }
         }

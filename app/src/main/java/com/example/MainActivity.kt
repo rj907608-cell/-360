@@ -67,7 +67,6 @@ import com.example.ui.theme.ElevatedNavy
 import com.example.ui.theme.MidnightNavy
 import com.example.ui.theme.RoyalGold
 import com.example.ui.theme.SovereignNavy
-import com.example.util.ShareHelper
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,7 +107,6 @@ private fun AlDalilApp(
 
     val isInitializing by viewModel.isInitializing.collectAsStateWithLifecycle()
     val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
-    val stats by viewModel.stats.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val directorateSummaries by viewModel.directorateSummaries.collectAsStateWithLifecycle()
@@ -260,18 +258,11 @@ private fun AlDalilApp(
                     SearchScreen(
                         searchQuery = searchQuery,
                         searchResults = searchResults,
-                        directorates = directorateSummaries,
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = onToggleTheme,
                         onSearchQueryChange = viewModel::updateSearchQuery,
-                        onCopyArea = { area ->
-                            ShareHelper.copyToClipboard(context, area)
-                            viewModel.notifyMessage(R.string.copied_snackbar)
-                        },
-                        onShareArea = { area ->
-                            ShareHelper.shareText(context, area)
-                        },
-                        onOpenDirectorate = viewModel::openDirectorate
+                        onUpdateHierarchy = viewModel::updateLocationHierarchy,
+                        onDeleteArea = viewModel::deleteArea
                     )
                 }
 
@@ -289,7 +280,9 @@ private fun AlDalilApp(
                         onSelectStation = viewModel::openStation,
                         onBack = viewModel::navigateBackInDirectorates,
                         onStationSearchChange = viewModel::updateStationSearchQuery,
-                        onUpdateArea = viewModel::updateArea,
+                        onUpdateHierarchy = viewModel::updateLocationHierarchy,
+                        onUpdateStationAndDirectorate = viewModel::updateStationAndDirectorate,
+                        onUpdateDirectorate = viewModel::updateDirectorate,
                         onDeleteDirectorate = viewModel::deleteDirectorate,
                         onDeleteStation = viewModel::deleteStation,
                         onDeleteArea = viewModel::deleteArea

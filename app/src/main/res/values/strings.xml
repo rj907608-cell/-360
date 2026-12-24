@@ -47,6 +47,9 @@
     <string name="directorate_empty_stations">لا توجد أقسام أو مخافر مضافة لهذه المديرية بعد</string>
     <string name="station_empty_areas">لا توجد مناطق أو قرى مسجلة ضمن هذا القسم</string>
     <string name="double_tap_edit_hint">انقر نقرتين للتعديل</string>
+    <string name="dialog_edit_location_title">تعديل البيانات</string>
+    <string name="dialog_edit_station_title">تعديل القسم والمديرية</string>
+    <string name="dialog_edit_directorate_title">تعديل اسم المديرية</string>
 
     <string name="manage_header">إدارة البيانات</string>
     <string name="manage_subtitle">إضافة وتعديل وحذف القرى والمخافر والمديريات مع حفظ دائم محلياً</string>

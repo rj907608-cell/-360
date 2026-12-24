@@ -45,6 +45,17 @@ sealed interface UiEvent {
     data class ShowMessage(val messageRes: Int) : UiEvent
 }
 
+enum class EditableField {
+    AREA,
+    STATION,
+    DIRECTORATE
+}
+
+data class FieldMutationError(
+    val field: EditableField,
+    val error: MutationError
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class DirectoryViewModel(
     private val repository: DirectoryRepository
@@ -322,6 +333,102 @@ class DirectoryViewModel(
             repository.deleteArea(id)
             _events.tryEmit(UiEvent.ShowMessage(com.example.R.string.success_deleted))
         }
+    }
+
+    suspend fun updateLocationHierarchy(
+        area: AreaWithDetails,
+        newAreaName: String,
+        newStationName: String,
+        newDirectorateName: String
+    ): FieldMutationError? {
+        val cleanArea = newAreaName.trim()
+        val cleanStation = newStationName.trim()
+        val cleanDirectorate = newDirectorateName.trim()
+
+        if (cleanArea.isEmpty()) {
+            return FieldMutationError(EditableField.AREA, MutationError.REQUIRED_FIELD)
+        }
+        if (cleanStation.isEmpty()) {
+            return FieldMutationError(EditableField.STATION, MutationError.REQUIRED_FIELD)
+        }
+        if (cleanDirectorate.isEmpty()) {
+            return FieldMutationError(EditableField.DIRECTORATE, MutationError.REQUIRED_FIELD)
+        }
+
+        val dirChanged = cleanDirectorate != area.directorateName
+        val stationChanged = cleanStation != area.stationName
+        val areaChanged = cleanArea != area.areaName
+
+        if (!dirChanged && !stationChanged && !areaChanged) return null
+
+        if (dirChanged) {
+            val result = repository.updateDirectorate(area.directorateId, cleanDirectorate)
+            if (result is MutationResult.Error) {
+                return FieldMutationError(EditableField.DIRECTORATE, result.reason)
+            }
+        }
+        if (stationChanged) {
+            val result = repository.updateStation(
+                area.stationId,
+                area.directorateId,
+                cleanStation,
+                area.stationType
+            )
+            if (result is MutationResult.Error) {
+                return FieldMutationError(EditableField.STATION, result.reason)
+            }
+        }
+        if (areaChanged) {
+            val result = repository.updateArea(area.areaId, area.stationId, cleanArea)
+            if (result is MutationResult.Error) {
+                return FieldMutationError(EditableField.AREA, result.reason)
+            }
+        }
+
+        _events.tryEmit(UiEvent.ShowMessage(com.example.R.string.success_updated))
+        return null
+    }
+
+    suspend fun updateStationAndDirectorate(
+        station: StationSummary,
+        newStationName: String,
+        newDirectorateName: String
+    ): FieldMutationError? {
+        val cleanStation = newStationName.trim()
+        val cleanDirectorate = newDirectorateName.trim()
+
+        if (cleanStation.isEmpty()) {
+            return FieldMutationError(EditableField.STATION, MutationError.REQUIRED_FIELD)
+        }
+        if (cleanDirectorate.isEmpty()) {
+            return FieldMutationError(EditableField.DIRECTORATE, MutationError.REQUIRED_FIELD)
+        }
+
+        val dirChanged = cleanDirectorate != station.directorateName
+        val stationChanged = cleanStation != station.name
+
+        if (!dirChanged && !stationChanged) return null
+
+        if (dirChanged) {
+            val result = repository.updateDirectorate(station.directorateId, cleanDirectorate)
+            if (result is MutationResult.Error) {
+                return FieldMutationError(EditableField.DIRECTORATE, result.reason)
+            }
+        }
+        if (stationChanged) {
+            val result = repository.updateStation(
+                station.id,
+                station.directorateId,
+                cleanStation,
+                station.type
+            )
+            if (result is MutationResult.Error) {
+                return FieldMutationError(EditableField.STATION, result.reason)
+            }
+        }
+
+        _events.tryEmit(UiEvent.ShowMessage(com.example.R.string.success_updated))
+        return null
     }
 
     fun notifyMessage(resId: Int) {
