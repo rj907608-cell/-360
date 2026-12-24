@@ -1,8 +1,10 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -243,12 +245,15 @@ fun StatBadgeTile(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ResultLocationCard(
     item: AreaWithDetails,
     occurrencesCount: Int = 1,
-    onCopy: () -> Unit,
-    onShare: () -> Unit,
+    showActions: Boolean = true,
+    onDoubleClick: (() -> Unit)? = null,
+    onCopy: () -> Unit = {},
+    onShare: () -> Unit = {},
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -256,6 +261,16 @@ fun ResultLocationCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (onDoubleClick != null) {
+                    Modifier.combinedClickable(
+                        onClick = {},
+                        onDoubleClick = onDoubleClick
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .testTag("area_result_card_${item.areaId}"),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -392,82 +407,84 @@ fun ResultLocationCard(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                if (showActions) {
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                // Action row with 48.dp touch targets
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = onCopy,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.testTag("copy_area_${item.areaId}")
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_content_copy),
-                                contentDescription = stringResource(R.string.action_copy),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.action_copy),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-                        Button(
-                            onClick = onShare,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            ),
-                            modifier = Modifier.testTag("share_area_${item.areaId}")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Share,
-                                contentDescription = stringResource(R.string.action_share),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.action_share),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-                    }
-
-                    if (onEdit != null || onDelete != null) {
-                        Row {
-                            if (onEdit != null) {
-                                IconButton(
-                                    onClick = onEdit,
-                                    modifier = Modifier.testTag("edit_area_${item.areaId}")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Edit,
-                                        contentDescription = stringResource(R.string.action_edit),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                    // Action row with 48.dp touch targets
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = onCopy,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.testTag("copy_area_${item.areaId}")
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_content_copy),
+                                    contentDescription = stringResource(R.string.action_copy),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.action_copy),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                             }
-                            if (onDelete != null) {
-                                IconButton(
-                                    onClick = onDelete,
-                                    modifier = Modifier.testTag("delete_area_${item.areaId}")
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_delete_outline),
-                                        contentDescription = stringResource(R.string.action_delete),
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                            Button(
+                                onClick = onShare,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                modifier = Modifier.testTag("share_area_${item.areaId}")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = stringResource(R.string.action_share),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.action_share),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                        }
+
+                        if (onEdit != null || onDelete != null) {
+                            Row {
+                                if (onEdit != null) {
+                                    IconButton(
+                                        onClick = onEdit,
+                                        modifier = Modifier.testTag("edit_area_${item.areaId}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Edit,
+                                            contentDescription = stringResource(R.string.action_edit),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                if (onDelete != null) {
+                                    IconButton(
+                                        onClick = onDelete,
+                                        modifier = Modifier.testTag("delete_area_${item.areaId}")
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_delete_outline),
+                                            contentDescription = stringResource(R.string.action_delete),
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

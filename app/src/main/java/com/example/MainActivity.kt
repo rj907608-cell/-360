@@ -260,7 +260,6 @@ private fun AlDalilApp(
                     SearchScreen(
                         searchQuery = searchQuery,
                         searchResults = searchResults,
-                        stats = stats,
                         directorates = directorateSummaries,
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = onToggleTheme,
@@ -290,17 +289,10 @@ private fun AlDalilApp(
                         onSelectStation = viewModel::openStation,
                         onBack = viewModel::navigateBackInDirectorates,
                         onStationSearchChange = viewModel::updateStationSearchQuery,
-                        onCopyArea = { area ->
-                            ShareHelper.copyToClipboard(context, area)
-                            viewModel.notifyMessage(R.string.copied_snackbar)
-                        },
-                        onShareArea = { area ->
-                            ShareHelper.shareText(context, area)
-                        },
+                        onUpdateArea = viewModel::updateArea,
                         onDeleteDirectorate = viewModel::deleteDirectorate,
                         onDeleteStation = viewModel::deleteStation,
-                        onDeleteArea = viewModel::deleteArea,
-                        onEditAreaNavigate = { viewModel.selectTab(MainTab.MANAGE) }
+                        onDeleteArea = viewModel::deleteArea
                     )
                 }
 

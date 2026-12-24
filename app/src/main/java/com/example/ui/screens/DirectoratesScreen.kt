@@ -26,6 +26,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,10 +35,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,13 +54,16 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.AreaWithDetails
 import com.example.data.DirectorateSummary
+import com.example.data.MutationError
 import com.example.data.StationSummary
 import com.example.ui.components.ConfirmDeleteDialog
 import com.example.ui.components.GoldHairlineDivider
 import com.example.ui.components.ResultLocationCard
 import com.example.ui.components.SovereignHeroBanner
+import com.example.ui.components.toMessageRes
 import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.RoyalGold
+import kotlinx.coroutines.launch
 
 @Composable
 fun DirectoratesScreen(
@@ -72,17 +79,17 @@ fun DirectoratesScreen(
     onSelectStation: (Long) -> Unit,
     onBack: () -> Boolean,
     onStationSearchChange: (String) -> Unit,
-    onCopyArea: (AreaWithDetails) -> Unit,
-    onShareArea: (AreaWithDetails) -> Unit,
+    onUpdateArea: suspend (id: Long, stationId: Long, newName: String) -> MutationError?,
     onDeleteDirectorate: (Long) -> Unit,
     onDeleteStation: (Long) -> Unit,
     onDeleteArea: (Long) -> Unit,
-    onEditAreaNavigate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scope = rememberCoroutineScope()
     val selectedDirectorate = directorates.find { it.id == selectedDirectorateId }
     val selectedStation = stationsInDirectorate.find { it.id == selectedStationId }
 
+    var editingArea by remember { mutableStateOf<AreaWithDetails?>(null) }
     var pendingDeleteDirectorate by remember { mutableStateOf<DirectorateSummary?>(null) }
     var pendingDeleteStation by remember { mutableStateOf<StationSummary?>(null) }
     var pendingDeleteArea by remember { mutableStateOf<AreaWithDetails?>(null) }
@@ -202,11 +209,24 @@ fun DirectoratesScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         item {
-                            Text(
-                                text = stringResource(R.string.label_areas_count, areasInStation.size),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.label_areas_count, areasInStation.size),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = stringResource(R.string.double_tap_edit_hint),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
 
                         if (areasInStation.isEmpty()) {
@@ -233,12 +253,8 @@ fun DirectoratesScreen(
                             items(areasInStation, key = { it.areaId }) { area ->
                                 ResultLocationCard(
                                     item = area,
-                                    onCopy = { onCopyArea(area) },
-                                    onShare = { onShareArea(area) },
-                                    onEdit = if (area.isAreaManual) onEditAreaNavigate else null,
-                                    onDelete = if (area.isAreaManual) {
-                                        { pendingDeleteArea = area }
-                                    } else null
+                                    showActions = false,
+                                    onDoubleClick = { editingArea = area }
                                 )
                             }
                         }
@@ -334,6 +350,88 @@ fun DirectoratesScreen(
                 pendingDeleteStation = null
             },
             onDismiss = { pendingDeleteStation = null }
+        )
+    }
+
+    editingArea?.let { area ->
+        var updatedName by remember(area.areaId) { mutableStateOf(area.areaName) }
+        var errRes by remember(area.areaId) { mutableStateOf<Int?>(null) }
+        AlertDialog(
+            onDismissRequest = { editingArea = null },
+            title = {
+                Text(
+                    text = stringResource(R.string.action_edit),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = updatedName,
+                        onValueChange = {
+                            updatedName = it
+                            errRes = null
+                        },
+                        label = { Text(stringResource(R.string.field_area_name)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        isError = errRes != null,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = RoyalGold,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("double_tap_edit_input")
+                    )
+                    errRes?.let { res ->
+                        Text(
+                            text = stringResource(res),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    if (area.isAreaManual) {
+                        TextButton(
+                            onClick = {
+                                editingArea = null
+                                pendingDeleteArea = area
+                            },
+                            modifier = Modifier.testTag("double_tap_delete_button")
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_delete_outline),
+                                contentDescription = stringResource(R.string.action_delete),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.action_delete),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            val err = onUpdateArea(area.areaId, area.stationId, updatedName)
+                            if (err == null) editingArea = null else errRes = err.toMessageRes()
+                        }
+                    },
+                    modifier = Modifier.testTag("double_tap_save_button")
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingArea = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
         )
     }
 

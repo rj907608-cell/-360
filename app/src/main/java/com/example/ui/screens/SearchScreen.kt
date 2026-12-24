@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -8,14 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,8 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -50,32 +47,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.AreaWithDetails
-import com.example.data.DirectoryStats
 import com.example.data.DirectorateSummary
 import com.example.data.SearchResultItem
 import com.example.ui.components.GoldHairlineDivider
 import com.example.ui.components.ResultLocationCard
 import com.example.ui.components.SovereignHeroBanner
-import com.example.ui.components.StatBadgeTile
 import com.example.ui.theme.RoyalGold
 
-private val SmartSearchExamples = listOf(
-    "باب الجسر",
-    "الربيعة",
-    "ام الطيور",
-    "طيبة الامام",
-    "ابي الفداء",
-    "الحمرا"
-)
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
     searchQuery: String,
     searchResults: List<SearchResultItem>,
-    stats: DirectoryStats,
     directorates: List<DirectorateSummary>,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
@@ -95,51 +80,27 @@ fun SearchScreen(
                 isDarkTheme = isDarkTheme,
                 onToggleTheme = onToggleTheme,
                 bottomOverlapSpace = true
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    StatBadgeTile(
-                        value = stats.directorateCount.toString(),
-                        label = stringResource(R.string.nav_directorates),
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatBadgeTile(
-                        value = stats.stationCount.toString(),
-                        label = "مخفر وقسم",
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatBadgeTile(
-                        value = stats.areaCount.toString(),
-                        label = "قرية وحي",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
+            )
 
-            // Gold hairline separating header from search surface
             GoldHairlineDivider(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 0.dp)
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
 
-        // Overlapping prominent elevated search bar
+        // Larger, more prominent overlapping search bar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset(y = (-24).dp)
+                .offset(y = (-28).dp)
                 .padding(horizontal = 16.dp)
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 6.dp,
+                shadowElevation = 7.dp,
                 border = BorderStroke(
-                    width = 1.2.dp,
+                    width = 1.5.dp,
                     color = if (searchQuery.isNotBlank()) RoyalGold else MaterialTheme.colorScheme.outline
                 )
             ) {
@@ -149,7 +110,7 @@ fun SearchScreen(
                     placeholder = {
                         Text(
                             text = stringResource(R.string.search_placeholder),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -160,7 +121,9 @@ fun SearchScreen(
                             imageVector = Icons.Rounded.Search,
                             contentDescription = stringResource(R.string.nav_search),
                             tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier
+                                .padding(start = 6.dp)
+                                .size(28.dp)
                         )
                     },
                     trailingIcon = {
@@ -177,7 +140,7 @@ fun SearchScreen(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = stringResource(R.string.search_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
@@ -186,103 +149,39 @@ fun SearchScreen(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface
                     ),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    textStyle = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 68.dp)
+                        .padding(vertical = 4.dp)
                         .testTag("search_input_field")
                 )
             }
         }
 
-        // Scrollable results or discovery content
+        // Scrollable results or directorates quick list
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .offset(y = (-12).dp),
+                .offset(y = (-14).dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (searchQuery.isBlank()) {
                 item {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                        border = BorderStroke(0.8.dp, RoyalGold.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_offline_pin),
-                                contentDescription = stringResource(R.string.offline_badge),
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.search_hint_badge),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_auto_awesome),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.recent_searches_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        SmartSearchExamples.forEach { sample ->
-                            AssistChip(
-                                onClick = { onSearchQueryChange(sample) },
-                                label = {
-                                    Text(
-                                        text = sample,
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    labelColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.testTag("sample_chip_$sample")
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.quick_browse_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
 
