@@ -161,7 +161,7 @@ interface DirectoryDao {
         INNER JOIN stations s ON s.id = a.station_id
         INNER JOIN directorates d ON d.id = s.directorate_id
         WHERE a.station_id = :stationId
-        ORDER BY a.is_manual DESC, a.name ASC
+        ORDER BY a.is_manual ASC, a.id ASC
         """
     )
     fun observeAreasForStation(stationId: Long): Flow<List<AreaWithDetails>>
