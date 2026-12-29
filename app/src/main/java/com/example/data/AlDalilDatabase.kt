@@ -11,7 +11,7 @@ import androidx.room.RoomDatabase
         StationEntity::class,
         AreaEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AlDalilDatabase : RoomDatabase() {
@@ -29,7 +29,10 @@ abstract class AlDalilDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlDalilDatabase::class.java,
                     DB_NAME
-                ).build().also { instance = it }
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
+                    .also { instance = it }
             }
         }
     }

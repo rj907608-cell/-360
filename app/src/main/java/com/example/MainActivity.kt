@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,9 +76,7 @@ class MainActivity : ComponentActivity() {
         val app = application as AlDalilApplication
 
         setContent {
-            val systemDark = isSystemInDarkTheme()
-            var isDarkOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
-            val useDarkTheme = isDarkOverride ?: systemDark
+            var useDarkTheme by rememberSaveable { mutableStateOf(true) }
 
             val viewModel: DirectoryViewModel = viewModel(
                 factory = DirectoryViewModel.Factory(app.repository)
@@ -89,7 +86,7 @@ class MainActivity : ComponentActivity() {
                 AlDalilApp(
                     viewModel = viewModel,
                     isDarkTheme = useDarkTheme,
-                    onToggleTheme = { isDarkOverride = !useDarkTheme }
+                    onToggleTheme = { useDarkTheme = !useDarkTheme }
                 )
             }
         }
